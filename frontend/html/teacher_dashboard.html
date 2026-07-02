@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Teacher Dashboard - Mark and manage student attendance.">
+    <title>Teacher Dashboard — Attendance Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css?v=1.1">
+    <style>
+        /* Modern highlight classes for interacted columns and rows */
+        .reason-cell.clicked-reason {
+            background-color: #FEF3C7 !important; /* Warm amber background */
+            color: #D97706 !important; /* Amber text */
+            font-weight: 600;
+        }
+        
+        .correction-row-approved {
+            background-color: #F0FDF4 !important; /* Soft green */
+        }
+        .correction-row-rejected {
+            background-color: #FEF2F2 !important; /* Soft red */
+        }
+        
+        /* Modern styling for topbar interactive elements */
+        .topbar-date-card, .user-profile-capsule, .header-action-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+        .topbar-date-card:hover, .user-profile-capsule:hover {
+            border-color: #D1D5DB !important;
+            transform: translateY(-1.5px);
+            
+        }
+        
+        .header-action-btn:hover {
+            transform: translateY(-1.5px);
+            
+        }
+        
+        /* Specific header button hover variations */
+        #teacher-notif-bell-btn:hover {
+            background-color: #F5F3FF !important;
+            color: #6C47FF !important;
+            border-color: #C7D2FE !important;
+        }
+        
+        .logout-btn-enhanced:hover {
+            background-color: #FEF2F2 !important;
+            color: #EF4444 !important;
+            border-color: #FCA5A5 !important;
+        }
+
+        /* Pulsing badge animation */
+        @keyframes badgePulse {
+            0% {  }
+            70% {  }
+            100% {  }
+        }
+        .pulse-badge {
+            animation: badgePulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="dashboard-page">
+    <!-- ── File Protocol Warning Banner ──────────────────────── -->
+    <div id="file-protocol-warning" style="display:none; background-color:#FEE2E2; color:#000000; padding:15px; text-align:center; font-family:'Inter', sans-serif; font-weight:600; z-index:9999; position:relative;  border: 1px solid #dc2626;">
+        ⚠️ Browser Security Blocker: Opening this page directly (file://) blocks essential features. Please access the application at <a href="http://127.0.0.1:5000" style="color:#000000; text-decoration:underline;">http://127.0.0.1:5000</a> instead.
+    </div>
+    <script>
+        if (window.location.protocol === 'file:') {
+            document.getElementById('file-protocol-warning').style.display = 'block';
+        }
+    </script>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header" style="display: flex; align-items: center; gap: 12px; padding: 24px; border-bottom: 1px solid var(--color-border);">
+            <div class="logo-icon-container" style="background: var(--color-primary, #6C47FF); width: 36px; height: 36px;  display: flex; align-items: center; justify-content: center; flex-shrink: 0; ">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <div class="logo-text" style="display: flex; flex-direction: column;">
+                <span class="sidebar-title" style="font-weight: 800; font-size: 1.15rem; color: #111111; letter-spacing: -0.5px; line-height: 1.2;">Attend Track</span>
+                <span class="sidebar-subtitle" style="font-size: 0.7rem; color: #374151; font-weight: 500; margin-top: 1px;">Smart Secure Attendance</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" id="nav-overview" onclick="showSection('overview')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="#" class="nav-item" id="nav-mark" onclick="showSection('mark')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span>Mark Attendance</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-students" onclick="showSection('students')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Student List</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-view" onclick="showSection('view')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Attendance Records</span>
+            </a>
+
+            <a href="#" class="nav-item" id="nav-resources" onclick="showSection('resources')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3A2.5 2.5 0 0 1 6.5.5H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"/></svg>
+                <span>Study Resources</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-corrections" onclick="showSection('corrections')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <span>Correction Requests</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-shortage" onclick="showSection('shortage')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span>Attendance Shortage</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Sidebar Overlay (mobile/tablet backdrop) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <main class="main-content">
+        <header class="topbar" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-border); padding: 0 32px; height: 75px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50;">
+            <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <h2 class="page-title" id="page-title" style="display: none;">Mark Attendance</h2>
+            <div style="flex: 1;"></div>
+            <div class="topbar-right" style="display: flex; align-items: center; gap: 16px;">
+                <!-- 📅 Date Display Capsule -->
+                <div class="topbar-date-card" style="display: flex; align-items: center; gap: 8px; background: #F8FAFC; border: 1px solid #D1D5DB; padding: 8px 16px;  font-size: 0.85rem; font-weight: 600; color: #111827;  cursor: default;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="current-date">Tuesday, 23 June 2026</span>
+                </div>
+                <!-- 👤 User Profile Capsule -->
+                <div class="user-profile-capsule" style="display: flex; align-items: center; gap: 10px; background: #F8FAFC; border: 1px solid #D1D5DB; padding: 6px 14px;   cursor: pointer;">
+                    <div class="avatar-circle" id="teacher-avatar" style="width: 30px; height: 30px;  background: #FFEAD5; color: #D97706; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; border: none; ">T</div>
+                    <div class="user-info-text" style="display: flex; flex-direction: column; text-align: left;">
+                        <span class="user-name-bold" id="teacher-name" style="font-size: 0.85rem; font-weight: 700; color: #111111; line-height: 1.2;">Teacher One</span>
+                        <span class="user-role-sub" style="font-size: 0.7rem; color: #4B5563; font-weight: 500;">Teacher</span>
+                    </div>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.5" style="margin-left: 2px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <!-- 🚪 Logout Action Button -->
+                <button class="header-action-btn logout-btn-enhanced" onclick="logout()" title="Logout" style="width: 38px; height: 38px;  border: 1px solid #D1D5DB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #6B7280; transition: all 0.2s;  cursor: pointer; padding: 0;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+
+                <!-- Teacher Notification Bell -->
+                <div class="notif-bell-wrap" id="teacher-notif-bell-wrap" style="position: relative;">
+                    <button class="header-action-btn" id="teacher-notif-bell-btn" onclick="toggleTeacherNotifications()" title="Notifications" style="width: 38px; height: 38px;  border: 1px solid #D1D5DB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #6B7280; transition: all 0.2s;  cursor: pointer; padding: 0; position: relative;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notif-badge pulse-badge" id="teacher-notif-badge" style="display:none; position: absolute; top: -2px; right: -2px; background: #EF4444; color: white;  width: 16px; height: 16px; font-size: 10px; font-weight: 700; align-items: center; justify-content: center;">0</span>
+                    </button>
+
+                    <div class="notif-dropdown glass-card" id="teacher-notif-dropdown" style="display:none; position: absolute; right: 0; top: 48px; min-width: 320px; z-index: 1000;">
+                        <div class="notif-header">
+                            <span>🔔 Notifications</span>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <button class="notif-mark-all-btn" id="teacher-notif-mark-all" onclick="markAllNotifsRead()">Mark all read</button>
+                                <button class="notif-close-btn" onclick="toggleTeacherNotifications()">✕</button>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px; margin-top: 10px; width: 100%; padding: 0 16px;">
+                            <button class="btn btn-outline btn-sm active" id="btn-notif-proof" onclick="filterTeacherNotifs('proof')" style="flex: 1; text-align: center; justify-content: center; padding: 4px 8px; font-size: 12px; height: auto;">Proofs</button>
+                            <button class="btn btn-outline btn-sm" id="btn-notif-correction" onclick="filterTeacherNotifs('correction')" style="flex: 1; text-align: center; justify-content: center; padding: 4px 8px; font-size: 12px; height: auto;">Corrections</button>
+                            <button class="btn btn-outline btn-sm" id="btn-notif-shortage" onclick="filterTeacherNotifs('shortage')" style="flex: 1; text-align: center; justify-content: center; padding: 4px 8px; font-size: 12px; height: auto;">Shortages</button>
+                        </div>
+                        <div class="notif-list" id="teacher-notif-list" style="margin-top: 10px;">
+                            <div class="notif-empty">No pending submissions</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ── Overview Section ──────────────────────────────── -->
+        <section class="content-section active" id="section-overview">
+            <div style="margin-bottom: 24px; text-align: left;">
+                <h3 id="teacher-greeting" style="font-size: 1.5rem; font-weight: 700; color: #111827;">Good Morning, Teacher</h3>
+                <p style="font-size: 0.85rem; color: #6B7280; margin-top: 4px; font-weight: 500;">Here's what's happening in your classes today.</p>
+            </div>
+            
+            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 32px;">
+                <!-- Attendance Pending -->
+                <div class="stat-card glass-card" style="padding: 24px;  background: #FFFFFF; border: 1px solid #D1D5DB;  display: flex; flex-direction: column; position: relative;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div class="stat-icon-container" style="background: rgba(245, 158, 11, 0.08); border: 1.5px solid rgba(245, 158, 11, 0.2); color: #D97706; width: 48px; height: 48px;  display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><polyline points="9 11 12 14 22 4"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        </div>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-size: 0.85rem; color: #6B7280; font-weight: 600;">Attendance Pending</span>
+                            <span class="stat-value" id="overview-pending-classes" style="font-size: 1.8rem; font-weight: 800; color: #111827; margin-top: 2px;">0</span>
+                        </div>
+                    </div>
+                    <span style="font-size: 0.78rem; color: #6B7280; font-weight: 500; margin-top: 10px;">Classes Yet to Mark</span>
+                    <a href="#" onclick="showSection('mark')" style="color: #D97706; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; margin-top: 16px; font-size: 0.85rem; text-decoration: none;">
+                        Mark Attendance <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
+                </div>
+
+                <!-- Pending Proof Requests -->
+                <div class="stat-card glass-card" style="padding: 24px;  background: #FFFFFF; border: 1px solid #D1D5DB;  display: flex; flex-direction: column; position: relative;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div class="stat-icon-container" style="background: rgba(16, 185, 129, 0.08); border: 1.5px solid rgba(16, 185, 129, 0.2); color: #059669; width: 48px; height: 48px;  display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        </div>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-size: 0.85rem; color: #6B7280; font-weight: 600;">Pending Proof Requests</span>
+                            <span class="stat-value" id="overview-pending-proofs" style="font-size: 1.8rem; font-weight: 800; color: #111827; margin-top: 2px;">0</span>
+                        </div>
+                    </div>
+                    <span style="font-size: 0.78rem; color: #6B7280; font-weight: 500; margin-top: 10px;">Corrections Waiting: <strong id="overview-pending-corrections" style="color: #059669; font-weight: 700;">0</strong></span>
+                    <a href="#" onclick="showSection('corrections')" style="color: #059669; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; margin-top: 16px; font-size: 0.85rem; text-decoration: none;">
+                        Review Requests <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
+                </div>
+
+                <!-- Students Below 80% -->
+                <div class="stat-card glass-card" style="padding: 24px;  background: #FFFFFF; border: 1px solid #D1D5DB;  display: flex; flex-direction: column; position: relative;">
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div class="stat-icon-container" style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.2); color: #EF4444; width: 48px; height: 48px;  display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <div style="display: flex; flex-direction: column;">
+                            <span style="font-size: 0.85rem; color: #6B7280; font-weight: 600;">Students Below 80%</span>
+                            <span class="stat-value" id="overview-students-shortage" style="font-size: 1.8rem; font-weight: 800; color: #111827; margin-top: 2px;">0</span>
+                        </div>
+                    </div>
+                    <span style="font-size: 0.78rem; color: #6B7280; font-weight: 500; margin-top: 10px;">Need Attention</span>
+                    <a href="#" onclick="showSection('shortage')" style="color: #EF4444; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; margin-top: 16px; font-size: 0.85rem; text-decoration: none;">
+                        View Students <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    </a>
+                </div>
+            </div>
+
+
+
+            <!-- Charts Row -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px;">
+                <div class="glass-card" style="padding: 24px; background: #FFFFFF; border: 1px solid #D1D5DB; min-height: 320px; display: flex; flex-direction: column;">
+                    <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 1.1rem; font-weight: 700; color: #111827;">📊 Present vs Absent Chart</h4>
+                    <div style="flex-grow: 1; position: relative; height: 240px; display: flex; align-items: center; justify-content: center;">
+                        <canvas id="teacher-present-absent-chart" style="max-height: 220px;"></canvas>
+                    </div>
+                </div>
+                <div class="glass-card" style="padding: 24px; background: #FFFFFF; border: 1px solid #D1D5DB; min-height: 320px; display: flex; flex-direction: column;">
+                    <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 1.1rem; font-weight: 700; color: #111827;">📈 Weekly Attendance Trend</h4>
+                    <div style="flex-grow: 1; position: relative; height: 240px;">
+                        <canvas id="teacher-weekly-trend-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Hidden container for legacy workload metrics and tables to maintain script binding compatibility -->
+            <div style="display: none;">
+                <span id="overview-total-students">0</span>
+                <span id="overview-present-today">0</span>
+                <span id="overview-absent-today">0</span>
+                <span id="overview-attendance-pct">0%</span>
+                <tbody id="overview-subjects-tbody"></tbody>
+                <div id="overview-notifications-list"></div>
+            </div>
+        </section>
+
+
+
+        <!-- Mark Attendance Section -->
+        <section class="content-section" id="section-mark" style="display:none;">
+            <div class="mark-controls glass-card">
+                <div class="control-row">
+                    <div class="form-group">
+                        <label for="subject-select">Subject</label>
+                        <select id="subject-select" class="form-select"><option value="">Select Subject</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="class-select">Class</label>
+                        <select id="class-select" class="form-select">
+                            <option value="1st Sem CSE(ICB)">1st Sem CSE(ICB)</option>
+                            <option value="2nd Sem CSE(ICB)">2nd Sem CSE(ICB)</option>
+                            <option value="3rd Sem CSE(ICB)">3rd Sem CSE(ICB)</option>
+                            <option value="4th Sem CSE(ICB)">4th Sem CSE(ICB)</option>
+                            <option value="5th Sem CSE(ICB)">5th Sem CSE(ICB)</option>
+                            <option value="6th Sem CSE(ICB)">6th Sem CSE(ICB)</option>
+                            <option value="7th Sem CSE(ICB)">7th Sem CSE(ICB)</option>
+                            <option value="8th Sem CSE(ICB)">8th Sem CSE(ICB)</option>
+                            <option value="All Classes">All Classes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="attendance-date">Date</label>
+                        <input type="date" id="attendance-date" class="form-input">
+                    </div>
+                    <button class="btn btn-primary" id="load-students-btn" onclick="loadStudentsForAttendance()">Load Students</button>
+                </div>
+            </div>
+            <div id="attendance-form-container" style="display:none;">
+                <div class="section-header">
+                    <h3>Student List</h3>
+                    <div class="bulk-actions">
+                        <button class="btn btn-outline btn-sm" id="mark-all-present" onclick="markAll('present')">All Present</button>
+                        <button class="btn btn-outline btn-sm" id="mark-all-absent" onclick="markAll('absent')">All Absent</button>
+                    </div>
+                </div>
+                <div class="student-attendance-list glass-card" id="student-attendance-list"></div>
+                <div class="submit-area">
+                    <button class="btn btn-primary btn-lg" id="submit-attendance-btn" onclick="submitAttendance()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Submit Attendance
+                    </button>
+                </div>
+            </div>
+            <div id="mark-success" class="success-message glass-card" style="display:none;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <h3>Attendance Marked Successfully!</h3>
+                <p id="success-details"></p>
+            </div>
+        </section>
+
+        <!-- View Records Section -->
+        <section class="content-section" id="section-view">
+
+
+
+            <div class="filter-controls glass-card">
+
+                <div class="control-row">
+                    <div class="form-group">
+                        <label for="view-subject">Subject</label>
+                        <select id="view-subject" class="form-select"><option value="">Select Subject</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="view-class">Class</label>
+                        <select id="view-class" class="form-select">
+                            <option value="1st Sem CSE(ICB)">1st Sem CSE(ICB)</option>
+                            <option value="2nd Sem CSE(ICB)">2nd Sem CSE(ICB)</option>
+                            <option value="3rd Sem CSE(ICB)">3rd Sem CSE(ICB)</option>
+                            <option value="4th Sem CSE(ICB)">4th Sem CSE(ICB)</option>
+                            <option value="5th Sem CSE(ICB)">5th Sem CSE(ICB)</option>
+                            <option value="6th Sem CSE(ICB)">6th Sem CSE(ICB)</option>
+                            <option value="7th Sem CSE(ICB)">7th Sem CSE(ICB)</option>
+                            <option value="8th Sem CSE(ICB)">8th Sem CSE(ICB)</option>
+                            <option value="All Classes">All Classes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="view-start-date">Start Date</label>
+                        <input type="date" id="view-start-date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="view-end-date">End Date</label>
+                        <input type="date" id="view-end-date" class="form-input">
+                    </div>
+                    <button class="btn btn-primary filter-submit-btn" id="filter-records-btn" onclick="filterRecords()">Filter</button>
+                </div>
+                <div class="quick-select-row">
+                    <span class="quick-select-label">Quick Select:</span>
+                    <div class="quick-select-buttons">
+                        <button class="quick-select-btn" onclick="setQuickDateRange('today')">Today</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('this_week')">This Week</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('last_week')">Last Week</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('last_2_weeks')">Last 2 Weeks</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('this_month')">This Month</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('last_month')">Last Month</button>
+                    </div>
+                </div>
+            </div>
+            <div class="export-module glass-card" style="margin-bottom: 24px; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <h3 style="font-size: 1.1rem; font-weight: 600;">Export Attendance</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Download or print the currently filtered records</p>
+                </div>
+                <div class="export-actions" style="display: flex; gap: 12px;">
+                    <button class="btn btn-outline btn-pill" id="download-excel-btn" onclick="downloadExcel()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download Excel
+                    </button>
+                    <button class="btn btn-outline btn-pill" id="print-attendance-btn" onclick="printAttendance()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        Print Report
+                    </button>
+                </div>
+            </div>
+            <div class="table-container glass-card">
+
+                <table class="data-table" id="view-records-table">
+                    <thead><tr><th>Student</th><th>Subject</th><th>Date</th><th>Status</th><th>Proof</th><th>Proof Status</th><th>Actions</th></tr></thead>
+                    <tbody id="view-records-tbody">
+                        <tr><td colspan="7" class="empty-cell">Select a subject and click Filter</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Student List Section -->
+        <section class="content-section" id="section-students" style="display:none;">
+            <!-- Semester Filter Panel for Student List -->
+            <div class="semester-filter-panel glass-card" style="margin-bottom: 20px; padding: 18px 24px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 1.05rem; font-weight: 600; color: var(--text-color);">📚 Student Directory</span>
+                        <span style="font-size: 0.78rem; color: var(--text-muted); background: var(--bg-body); padding: 2px 8px;  border: 1px solid var(--border-color);">CSE(ICB)</span>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <select id="student-subject-filter" class="form-select" style="display: none; width: auto; max-width: 220px; padding: 6px 12px; font-size: 0.85rem; height: auto; ">
+                            <option value="">Select Subject</option>
+                        </select>
+                        <button class="btn btn-outline btn-sm btn-pill" id="export-student-directory-btn" onclick="exportStudentDirectory()" style="display: flex; align-items: center; gap: 6px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Export Students
+                        </button>
+                        <button class="btn btn-outline btn-sm btn-pill" onclick="downloadClassPdfReport()" style="display: flex; align-items: center; gap: 6px;">
+                            📄 Download Class PDF
+                        </button>
+                    </div>
+                </div>
+                <div class="semester-toggle-row" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 0;">
+                    <button class="sem-toggle-btn student-sem-btn" id="student-sem-btn-1" onclick="selectStudentSemester('1st Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 9px 18px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        <span style="font-size: 1rem;">🔴</span> 1st Sem
+                    </button>
+                    <button class="sem-toggle-btn student-sem-btn" id="student-sem-btn-2" onclick="selectStudentSemester('2nd Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 9px 18px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        <span style="font-size: 1rem;">🟠</span> 2nd Sem
+                    </button>
+                    <button class="sem-toggle-btn student-sem-btn" id="student-sem-btn-3" onclick="selectStudentSemester('3rd Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 9px 18px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        <span style="font-size: 1rem;">🟡</span> 3rd Sem
+                    </button>
+                    <button class="sem-toggle-btn student-sem-btn" id="student-sem-btn-4" onclick="selectStudentSemester('4th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 9px 18px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        <span style="font-size: 1rem;">🔵</span> 4th Sem
+                    </button>
+                    <button class="sem-toggle-btn student-sem-btn" id="student-sem-btn-5" onclick="selectStudentSemester('5th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 9px 18px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        <span style="font-size: 1rem;">⚫</span> 5th Sem
+                    </button>
+                    <button class="sem-toggle-btn student-sem-btn" id="student-sem-btn-6" onclick="selectStudentSemester('6th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 9px 18px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        <span style="font-size: 1rem;">🟣</span> 6th Sem
+                    </button>
+                    <button class="sem-toggle-btn student-sem-btn" id="student-sem-btn-7" onclick="selectStudentSemester('7th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 9px 18px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        <span style="font-size: 1rem;">🟤</span> 7th Sem
+                    </button>
+                    <button class="sem-toggle-btn student-sem-btn" id="student-sem-btn-8" onclick="selectStudentSemester('8th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 9px 18px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        <span style="font-size: 1rem;">🟢</span> 8th Sem
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container glass-card">
+                <table class="data-table" id="student-directory-table">
+                    <thead>
+                        <tr>
+                            <th>USN</th>
+                            <th>Student Name</th>
+                            <th>Semester</th>
+                            <th>Assigned Subjects</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-directory-tbody">
+                        <tr><td colspan="4" class="empty-cell">Select a semester to load students</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Attendance Shortage Section -->
+        <section id="attendance-shortage-page" class="page-section content-section" style="display:none;">
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                <h3 style="margin: 0;">Attendance Shortage (&lt; 75%)</h3>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-outline btn-pill" onclick="downloadShortageExcel()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download Excel
+                    </button>
+                    <button class="btn btn-outline btn-pill" onclick="printShortageReport()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        Print Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Semester toggles for Shortage List -->
+            <div class="semester-filter-panel glass-card" style="margin-top: 15px; padding: 12px 20px;">
+                <div class="semester-toggle-row" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 0;">
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-all" onclick="selectShortageSemester('')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        🌐 All Semesters
+                    </button>
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-1" onclick="selectShortageSemester('1st Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        🔴 1st Sem
+                    </button>
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-2" onclick="selectShortageSemester('2nd Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        🟠 2nd Sem
+                    </button>
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-3" onclick="selectShortageSemester('3rd Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        🟡 3rd Sem
+                    </button>
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-4" onclick="selectShortageSemester('4th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        🔵 4th Sem
+                    </button>
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-5" onclick="selectShortageSemester('5th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        ⚫ 5th Sem
+                    </button>
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-6" onclick="selectShortageSemester('6th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        🟣 6th Sem
+                    </button>
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-7" onclick="selectShortageSemester('7th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        🟤 7th Sem
+                    </button>
+                    <button class="sem-toggle-btn shortage-sem-btn" id="shortage-sem-btn-8" onclick="selectShortageSemester('8th Sem CSE(ICB)')"
+                        style="display: flex; align-items: center; gap: 7px; padding: 7px 15px;  border: 2px solid var(--border-color); background: var(--bg-card); color: var(--text-color); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s;">
+                        🟢 8th Sem
+                    </button>
+                </div>
+            </div>
+
+            <div id="shortage-cards" style="display:flex; flex-direction:column; gap:1rem; margin-top:1.5rem;"></div>
+        </section>
+
+        <!-- ── Resources Section ──────────────────────────────── -->
+        <section class="content-section" id="section-resources" style="display:none;">
+            <div class="section-header">
+                <h3>Subject Resources Management</h3>
+            </div>
+            
+            <div class="mark-controls glass-card" style="margin-bottom: 24px;">
+                <form id="resource-upload-form" onsubmit="uploadResourceFile(event)" style="display: flex; flex-direction: column; gap: 16px;">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                        <div class="form-group">
+                            <label for="resource-subject">Subject</label>
+                            <select id="resource-subject" class="form-select" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="resource-title">Title</label>
+                            <input type="text" id="resource-title" class="form-input" placeholder="e.g. Lecture 1 Notes" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="resource-type">Type</label>
+                            <select id="resource-type" class="form-select" required>
+                                <option value="Notes">Notes</option>
+                                <option value="PPT">PPT</option>
+                                <option value="PYQ">PYQ</option>
+                                <option value="Lab Manual">Lab Manual</option>
+
+                                <option value="Reference">Reference Materials</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="resource-file">File</label>
+                        <input type="file" id="resource-file" class="form-input" accept=".png,.jpg,.jpeg,.pdf,.pptx,.ppt,.xls,.xlsx,.doc,.docx,.zip" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="align-self: flex-start;">Upload Resource</button>
+                </form>
+            </div>
+
+            <div class="table-container glass-card">
+                <table class="data-table" id="teacher-resources-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Title</th>
+                            <th>Type</th>
+                            <th>Uploaded At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacher-resources-tbody">
+                        <tr><td colspan="5" class="empty-cell">No resources uploaded yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+
+        <!-- ── Corrections Section ────────────────────────────── -->
+        <section class="content-section" id="section-corrections" style="display:none;">
+            <div class="section-header">
+                <h3>Attendance Correction Requests</h3>
+            </div>
+            
+            <div class="table-container glass-card">
+                <table class="data-table" id="corrections-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>USN</th>
+                            <th>Subject</th>
+                            <th>Date</th>
+                            <th>Student Comment</th>
+                            <th>Status</th>
+                            <th>Teacher Comment</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corrections-tbody">
+                        <tr><td colspan="8" class="empty-cell">No correction requests found.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+
+
+    <!-- Teacher Correction Comment Modal -->
+    <div id="teacher-correction-comment-modal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div class="modal-content glass-card" style="max-width: 500px; width: 90%; padding: 24px; background: var(--bg-card); ">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0; font-size: 1.25rem;">Review Correction Request</h3>
+                <button class="btn btn-outline" style="padding: 4px 8px; border: none; font-size: 1.2rem; cursor: pointer;" onclick="closeTeacherCorrectionCommentModal()">&times;</button>
+            </div>
+            
+            <form id="teacher-correction-comment-form" onsubmit="submitTeacherCorrectionReview(event)">
+                <input type="hidden" id="teacher-correction-req-id">
+                <input type="hidden" id="teacher-correction-action">
+                
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="teacher-correction-comment" style="font-weight: 600; margin-bottom: 6px; display: block;">Review Comment</label>
+                    <textarea id="teacher-correction-comment" class="form-input" rows="4" placeholder="Provide a comment (optional)..." style="width:100%; resize: vertical; box-sizing: border-box;"></textarea>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeTeacherCorrectionCommentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="teacher-correction-submit-btn">Submit Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rejection Modal -->
+    <div id="rejection-modal" class="modal-overlay print-only-hide" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="modal-content glass-card" style="max-width: 500px; width: 90%; padding: 24px; background: var(--bg-card);">
+            <h3 style="margin-top: 0; margin-bottom: 8px;">Reason for Rejection</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+                Please provide a reason for rejecting this proof. This will be visible to the student.
+            </p>
+            
+            <textarea id="rejection-reason" class="form-input" rows="4" placeholder="Enter reason here..." style="width: 100%; margin-bottom: 12px; resize: vertical; box-sizing: border-box;"></textarea>
+            
+            <div style="margin-bottom: 20px;">
+                <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 8px;">Quick Select:</span>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="setRejectionReason('Image is unclear')">Image is unclear</button>
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="setRejectionReason('Wrong proof uploaded')">Wrong proof</button>
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="setRejectionReason('Attendance already marked')">Already marked</button>
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="setRejectionReason('Invalid document')">Invalid document</button>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                <button class="btn btn-outline" onclick="closeRejectionModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="submitRejection()">Reject Proof</button>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Proof Viewing Modal -->
+    <div id="proof-modal" class="modal-overlay print-only-hide" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div class="modal-content glass-card proof-modal-layout" style="max-width: 1000px; width: 95%; height: 90%; padding: 0; display: flex; background: var(--bg-card); overflow: hidden;  ">
+            
+            <!-- Left Side: Proof Preview -->
+            <div class="proof-modal-left" style="flex: 2; background: var(--bg-body); position: relative; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border-color);">
+                <div id="proof-modal-body" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
+            </div>
+            
+            <!-- Right Side: Details & Actions -->
+            <div class="proof-modal-right" style="flex: 1; min-width: 320px; padding: 24px; display: flex; flex-direction: column; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h3 style="margin: 0; font-size: 1.25rem;">Proof Details</h3>
+                    <button class="btn btn-outline" style="padding: 4px 8px; border: none; font-size: 1.2rem;" onclick="closeProofModal()">&times;</button>
+                </div>
+                
+                <div class="proof-details" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
+                    <div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Student</span>
+                        <div id="proof-modal-student" style="font-weight: 600; font-size: 1.1rem; margin-top: 4px; color: var(--text-color);">--</div>
+                        <div id="proof-modal-usn" style="font-size: 0.9rem; color: var(--text-muted);">--</div>
+                    </div>
+                    <div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Attendance Date</span>
+                        <div id="proof-modal-date" style="font-weight: 500; margin-top: 4px; color: var(--text-color);">--</div>
+                    </div>
+                    <div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Upload Date</span>
+                        <div id="proof-modal-uploaded" style="font-weight: 500; margin-top: 4px; color: var(--text-color);">--</div>
+                    </div>
+                    <div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Approval Status</span>
+                        <div style="margin-top: 8px;" id="proof-modal-status-container">--</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; gap: 10px;">
+                        <a id="proof-modal-download" href="#" class="btn btn-outline" style="flex: 1; text-align: center; display: flex; justify-content: center; align-items: center; gap: 6px;" download>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download
+                        </a>
+                        <a id="proof-modal-fullscreen" href="#" target="_blank" class="btn btn-outline" style="flex: 1; text-align: center; display: flex; justify-content: center; align-items: center; gap: 6px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                            Full Screen
+                        </a>
+                    </div>
+                    
+                    <div id="proof-modal-teacher-actions" style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button id="proof-modal-approve-btn" class="btn btn-success" style="flex: 1;">Approve</button>
+                        <button id="proof-modal-reject-btn" class="btn btn-danger" style="flex: 1;">Reject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Dedicated Print Container (rendered only when window.print() is called) -->
+    <div id="print-container" class="print-only" style="display: none;">
+        <div style="text-align: center; margin-bottom: 24px; border-bottom: 2px solid #333; padding-bottom: 12px;">
+            <h1 id="print-heading" style="font-size: 20pt; margin: 0 0 6px 0; font-weight: 700; color: #000000; font-family: 'Segoe UI', system-ui, sans-serif;">Attendance Report</h1>
+            <p id="print-sub-details" style="font-size: 11pt; color: #000000; margin: 4px 0 0 0; font-weight: 500;">
+                Subject: Mathematics | Class: 4th Sem CSE(ICB)
+            </p>
+            <p id="print-generated-info" style="font-size: 9pt; color: #000000; margin: 4px 0 0 0;">
+                Generated: 19/05/2026 08:30 PM
+            </p>
+        </div>
+        
+        <!-- Stats Cards in print -->
+        <div id="print-stats-cards" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 24px;">
+            <div style="border: 1px solid #ccc; padding: 12px;  text-align: center; background: #fafafa;">
+                <div style="font-size: 9pt; color: #000000; text-transform: uppercase; font-weight: 600;">Total Students</div>
+                <div id="print-stat-total" style="font-size: 16pt; font-weight: 700; color: #000; margin-top: 4px;">0</div>
+            </div>
+            <div style="border: 1px solid #ccc; padding: 12px;  text-align: center; background: #fafafa;">
+                <div style="font-size: 9pt; color: #000000; text-transform: uppercase; font-weight: 600;">Total Classes Conducted</div>
+                <div id="print-stat-attended" style="font-size: 16pt; font-weight: 700; color: #000; margin-top: 4px;">0</div>
+            </div>
+            <div style="border: 1px solid #ccc; padding: 12px;  text-align: center; background: #fafafa;">
+                <div style="font-size: 9pt; color: #000000; text-transform: uppercase; font-weight: 600;">Average Attendance</div>
+                <div id="print-stat-percentage" style="font-size: 16pt; font-weight: 700; color: #000; margin-top: 4px;">0%</div>
+            </div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+            <thead>
+                <tr style="background-color: #f0f0f0; border-bottom: 2px solid #333;">
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">USN</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">Student Name</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">From Date</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">To Date</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">Total Classes</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">Attended Classes</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">Attendance Percentage</th>
+                </tr>
+            </thead>
+            <tbody id="print-table-tbody">
+                <!-- populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script defer src="../script.js?v=1.6"></script>
+</body>
+</html>

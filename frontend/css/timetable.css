@@ -1,0 +1,36 @@
+/* Timetable & Schedule Styles */
+#student-schedule-container table,
+#teacher-schedule-container table {
+    border: 1px solid #E2E8F0;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+#student-schedule-container table th,
+#teacher-schedule-container table th {
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#student-schedule-container table td,
+#teacher-schedule-container table td {
+    background: #FFFFFF;
+    transition: background-color 0.2s ease;
+}
+
+#student-schedule-container td:hover,
+#teacher-schedule-container td:hover {
+    background: #F8FAFC;
+}
+
+#student-schedule-container div,
+#teacher-schedule-container div {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#student-schedule-container div:hover,
+#teacher-schedule-container div:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    background: #FFFFFF !important;
+}
+

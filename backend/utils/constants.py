@@ -1,0 +1,6 @@
+# Application constants
+MIN_ATTENDANCE_REQUIRED = 75.0
+DEFAULT_SHORTAGE_THRESHOLD = 75.0
+ROLE_STUDENT = 'student'
+ROLE_TEACHER = 'teacher'
+ROLE_ADMIN = 'admin'

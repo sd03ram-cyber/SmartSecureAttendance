@@ -1,0 +1,30 @@
+# Python Virtual Environment
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Database and SQLite
+*.db
+*.sqlite3
+
+# Uploads and User Files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# IDE Configs
+.vscode/
+.idea/
+*.code-workspace
+
+# Environment Variables
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temp / helper scripts created during development
+check_data.py
+seed_allocations.py

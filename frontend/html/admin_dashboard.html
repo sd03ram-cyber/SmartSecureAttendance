@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Dashboard - Mark and manage student attendance.">
+    <title>Admin Dashboard — Attend Track</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../styles.css">
+    <style>
+        /* Modern styling for topbar interactive elements */
+        .topbar-date-card, .user-profile-capsule, .header-action-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        }
+        .topbar-date-card:hover, .user-profile-capsule:hover {
+            border-color: #D1D5DB !important;
+            transform: translateY(-1.5px);
+            
+        }
+        
+        .header-action-btn:hover {
+            transform: translateY(-1.5px);
+            
+        }
+        
+        /* Specific header button hover variations */
+        #admin-notif-bell-btn:hover {
+            background-color: #F5F3FF !important;
+            color: #6C47FF !important;
+            border-color: #C7D2FE !important;
+        }
+        
+        .logout-btn-enhanced:hover {
+            background-color: #FEF2F2 !important;
+            color: #EF4444 !important;
+            border-color: #FCA5A5 !important;
+        }
+
+        /* Pulsing badge animation */
+        @keyframes badgePulse {
+            0% {  }
+            70% {  }
+            100% {  }
+        }
+        .pulse-badge {
+            animation: badgePulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="dashboard-page">
+    <!-- ── File Protocol Warning Banner ──────────────────────── -->
+    <div id="file-protocol-warning" style="display:none; background-color:#FEE2E2; color:#000000; padding:15px; text-align:center; font-family:'Inter', sans-serif; font-weight:600; z-index:9999; position:relative;  border: 1px solid #dc2626;">
+        ⚠️ Browser Security Blocker: Opening this page directly (file://) blocks essential features. Please access the application at <a href="http://127.0.0.1:5000" style="color:#000000; text-decoration:underline;">http://127.0.0.1:5000</a> instead.
+    </div>
+    <script>
+        if (window.location.protocol === 'file:') {
+            document.getElementById('file-protocol-warning').style.display = 'block';
+        }
+    </script>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header" style="display: flex; align-items: center; gap: 12px; padding: 24px; border-bottom: 1px solid var(--color-border);">
+            <div class="logo-icon-container" style="background: var(--color-primary, #6C47FF); width: 36px; height: 36px;  display: flex; align-items: center; justify-content: center; flex-shrink: 0; ">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <div class="logo-text" style="display: flex; flex-direction: column;">
+                <span class="sidebar-title" style="font-weight: 800; font-size: 1.15rem; color: #111111; letter-spacing: -0.5px; line-height: 1.2;">Attend Track</span>
+                <span class="sidebar-subtitle" style="font-size: 0.7rem; color: #374151; font-weight: 500; margin-top: 1px;">Smart Secure Attendance</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" id="nav-overview" onclick="showSection('overview')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Overview</span>
+            </a>
+
+            <a href="#" class="nav-item" id="nav-view" onclick="showSection('view')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>View records</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-teachers" onclick="showSection('teachers')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span>Teachers</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-students" onclick="showSection('students')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Students</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-subjects" onclick="showSection('subjects')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3A2.5 2.5 0 0 1 6.5.5H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5z"/></svg>
+                <span>Subjects</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-change-requests" onclick="showSection('change-requests')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <span>Correction request Management</span>
+            </a>
+
+            <a href="#" class="nav-item" id="nav-shortage" onclick="showSection('shortage')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span>Attendance Shortage</span>
+            </a>
+
+            <a href="#" class="nav-item" id="nav-teacher-attendance" onclick="showSection('teacher-attendance')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>Teacher Attendance</span>
+            </a>
+
+            <!-- Hidden menus for backward compatibility -->
+            <div style="display: none;">
+                <a href="#" class="nav-item" id="nav-reports" onclick="showSection('reports')"></a>
+                <a href="#" class="nav-item" id="nav-settings" onclick="showSection('settings')"></a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Sidebar Overlay (mobile/tablet backdrop) -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+    <main class="main-content">
+        <header class="topbar" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-border); padding: 0 32px; height: 75px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50;">
+            <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <h2 class="page-title" id="page-title" style="font-size: 1.4rem; font-weight: 700; color: #111827; margin: 0;">Admin Dashboard</h2>
+            <div style="flex: 1;"></div>
+            <div class="topbar-right"> <!-- 📅 Date Display Capsule -->
+                <div class="topbar-date-card" style="display: flex; align-items: center; gap: 8px; background: #F8FAFC; border: 1px solid #D1D5DB; padding: 8px 16px;  font-size: 0.85rem; font-weight: 600; color: #111827;  cursor: default;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span id="current-date">Tuesday, 23 June 2026</span>
+                </div>
+                <!-- 👤 User Profile Capsule -->
+                <div class="user-profile-capsule" style="display: flex; align-items: center; gap: 10px; background: #F8FAFC; border: 1px solid #D1D5DB; padding: 6px 14px;   cursor: pointer;">
+                    <div class="avatar-circle" id="teacher-avatar" style="width: 30px; height: 30px;  background: #FFEAD5; color: #D97706; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; border: none; ">S</div>
+                    <div class="user-info-text" style="display: flex; flex-direction: column; text-align: left;">
+                        <span class="user-name-bold" id="teacher-name" style="font-size: 0.85rem; font-weight: 700; color: #111111; line-height: 1.2;">System Admin</span>
+                        <span class="user-role-sub" style="font-size: 0.7rem; color: #4B5563; font-weight: 500;">HOD/Admin</span>
+                    </div>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2.5" style="margin-left: 2px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                
+                <!-- Admin Notification Bell -->
+                <div class="notif-bell-wrap" id="admin-notif-bell-wrap" style="position: relative;">
+                    <button class="header-action-btn" id="admin-notif-bell-btn" onclick="toggleAdminNotifications()" title="Notifications" style="width: 38px; height: 38px;  border: 1px solid #D1D5DB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #6B7280; transition: all 0.2s;  cursor: pointer; padding: 0; position: relative;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notif-badge pulse-badge" id="admin-notif-badge" style="display:none; position: absolute; top: -2px; right: -2px; background: #EF4444; color: white;  width: 16px; height: 16px; font-size: 10px; font-weight: 700; align-items: center; justify-content: center;">0</span>
+                    </button>
+ 
+                    <div class="notif-dropdown glass-card" id="admin-notif-dropdown" style="display:none; position: absolute; right: 0; top: 48px; min-width: 320px; z-index: 1000;">
+                        <div class="notif-header" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border-color);">
+                            <span style="font-weight: 700; color: #111827;">🔔 Shortage Alerts</span>
+                            <button onclick="toggleAdminNotifications()" style="background:none; border:none; color:#6B7280; font-weight:700; font-size:1.1rem; cursor:pointer;">✕</button>
+                        </div>
+                        <div class="notif-list" id="admin-notif-list" style="max-height: 300px; overflow-y: auto;">
+                            <!-- Loaded dynamically -->
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- 🚪 Logout Action Button -->
+                <button class="header-action-btn logout-btn-enhanced" onclick="logout()" title="Logout" style="width: 38px; height: 38px;  border: 1px solid #D1D5DB; background: #FFFFFF; display: flex; align-items: center; justify-content: center; color: #6B7280; transition: all 0.2s;  cursor: pointer; padding: 0;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                </button>
+
+                <!-- Hidden elements for notification polling code safety -->
+                <div style="display: none;">
+                    <button id="admin-btn-notif-all" onclick="filterAdminNotifs('all')"></button>
+                    <button id="admin-btn-notif-shortage" onclick="filterAdminNotifs('shortage')"></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Overview Section (Analytics) -->
+        <section class="content-section active" id="section-overview">
+            <div style="margin-bottom: 24px; text-align: left;">
+                <h3 id="admin-welcome-greeting" style="font-size: 1.5rem; font-weight: 700; color: #111827;">Welcome Back, By system Admin.</h3>
+            </div>
+            
+            <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 32px;">
+                <!-- Total Students -->
+                <div class="stat-card glass-card" style="padding: 24px;  background: #FFFFFF; border: 1px solid #D1D5DB;  display: flex; align-items: center; gap: 20px;">
+                    <div class="stat-icon-container" style="background: rgba(108, 71, 255, 0.08); border: 1.5px solid rgba(108, 71, 255, 0.2); color: #6C47FF; width: 48px; height: 48px;  display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="stat-info" style="display: flex; flex-direction: column;">
+                        <span class="stat-value" id="admin-overview-students" style="font-size: 1.8rem; font-weight: 800; color: #111827; line-height: 1.1;">0</span>
+                        <span class="stat-label" style="font-size: 0.78rem; color: #6B7280; font-weight: 500; margin-top: 4px;">Total Students</span>
+                    </div>
+                </div>
+
+                <!-- Total Teachers -->
+                <div class="stat-card glass-card" style="padding: 24px;  background: #FFFFFF; border: 1px solid #D1D5DB;  display: flex; align-items: center; gap: 20px;">
+                    <div class="stat-icon-container" style="background: rgba(59, 130, 246, 0.08); border: 1.5px solid rgba(59, 130, 246, 0.2); color: #2563eb; width: 48px; height: 48px;  display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>
+                    </div>
+                    <div class="stat-info" style="display: flex; flex-direction: column;">
+                        <span class="stat-value" id="admin-overview-teachers" style="font-size: 1.8rem; font-weight: 800; color: #111827; line-height: 1.1;">0</span>
+                        <span class="stat-label" style="font-size: 0.78rem; color: #6B7280; font-weight: 500; margin-top: 4px;">Total Teachers</span>
+                    </div>
+                </div>
+
+                <!-- Total Attendance Shortages -->
+                <div class="stat-card glass-card" style="padding: 24px;  background: #FFFFFF; border: 1px solid #D1D5DB;  display: flex; align-items: center; gap: 20px;">
+                    <div class="stat-icon-container" style="background: rgba(239, 68, 68, 0.08); border: 1.5px solid rgba(239, 68, 68, 0.2); color: #EF4444; width: 48px; height: 48px;  display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div class="stat-info" style="display: flex; flex-direction: column;">
+                        <span class="stat-value" id="admin-overview-shortage" style="font-size: 1.8rem; font-weight: 800; color: #111827; line-height: 1.1;">0</span>
+                        <span class="stat-label" style="font-size: 0.78rem; color: #6B7280; font-weight: 500; margin-top: 4px;">Total Attendance Shortages</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px;">
+                <div class="glass-card" style="padding: 24px; background: #FFFFFF; border: 1px solid #D1D5DB; min-height: 320px; display: flex; flex-direction: column;">
+                    <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 1.1rem; font-weight: 700; color: #111827;">📊 SEM-wise Attendance (Bar Chart)</h4>
+                    <div style="flex-grow: 1; position: relative; height: 240px;">
+                        <canvas id="admin-sem-attendance-chart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-card" style="padding: 24px; background: #FFFFFF; border: 1px solid #D1D5DB; min-height: 320px; display: flex; flex-direction: column;">
+                    <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 1.1rem; font-weight: 700; color: #111827;">📈 Monthly Attendance Trend</h4>
+                    <div style="flex-grow: 1; position: relative; height: 240px;">
+                        <canvas id="admin-monthly-trend-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Admin Performance & Lists Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-bottom: 24px;">
+
+
+                <!-- Teacher Performance -->
+                <div class="glass-card" style="padding: 24px; background: #FFFFFF; border: 1px solid #D1D5DB;">
+                    <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 1.1rem; font-weight: 700; color: #111827;">👩🏫 Teacher Performance</h4>
+                    <div id="admin-teacher-performance" style="display: flex; flex-direction: column; gap: 12px; max-height: 200px; overflow-y: auto;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #F9FAFB; border-radius: 8px; border: 1px solid #E5E7EB;">
+                            <div>
+                                <strong style="color: #111827; font-size: 0.85rem;">Teacher One</strong>
+                                <div style="font-size: 0.72rem; color: #6B7280; margin-top: 2px;">Subject: Theory</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.72rem; font-weight: 600; color: #10B981; background: rgba(16,185,129,0.1); padding: 2px 6px; border-radius: 4px;">Submitted: 100%</span>
+                                <div style="font-size: 0.65rem; color: #6B7280; margin-top: 2px;">0 Late Submissions</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #F9FAFB; border-radius: 8px; border: 1px solid #E5E7EB;">
+                            <div>
+                                <strong style="color: #111827; font-size: 0.85rem;">Teacher Two</strong>
+                                <div style="font-size: 0.72rem; color: #6B7280; margin-top: 2px;">Subject: Lab</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.72rem; font-weight: 600; color: #F59E0B; background: rgba(245,158,11,0.1); padding: 2px 6px; border-radius: 4px;">Pending Classes: 1</span>
+                                <div style="font-size: 0.65rem; color: #6B7280; margin-top: 2px;">0 Late Submissions</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px; background: #F9FAFB; border-radius: 8px; border: 1px solid #E5E7EB;">
+                            <div>
+                                <strong style="color: #111827; font-size: 0.85rem;">Teacher Three</strong>
+                                <div style="font-size: 0.72rem; color: #6B7280; margin-top: 2px;">Subject: Lab + Theory</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <span style="font-size: 0.72rem; font-weight: 600; color: #10B981; background: rgba(16,185,129,0.1); padding: 2px 6px; border-radius: 4px;">Submitted: 100%</span>
+                                <div style="font-size: 0.65rem; color: #6B7280; margin-top: 2px;">0 Late Submissions</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Academic Calendar -->
+                <div class="glass-card" style="padding: 24px; background: #FFFFFF; border: 1px solid #D1D5DB;">
+                    <h4 style="margin-top: 0; margin-bottom: 16px; font-size: 1.1rem; font-weight: 700; color: #111827;">📅 Academic Calendar</h4>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 10px; background: #FFFBEB; border-radius: 8px; border-left: 4px solid #F59E0B;">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: #D97706;">Jul 15</div>
+                            <div style="font-size: 0.8rem; color: #78350F; font-weight: 500;">Upcoming Exam Cycle Starts</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 10px; background: #ECFDF5; border-radius: 8px; border-left: 4px solid #10B981;">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: #059669;">Aug 15</div>
+                            <div style="font-size: 0.8rem; color: #065F46; font-weight: 500;">Independence Day Holiday</div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 10px; background: #EFF6FF; border-radius: 8px; border-left: 4px solid #3B82F6;">
+                            <div style="font-size: 0.85rem; font-weight: 700; color: #2563EB;">Sep 05</div>
+                            <div style="font-size: 0.8rem; color: #1E3A8A; font-weight: 500;">College Annual Sports Event</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hidden container for legacy JS bindings compatibility -->
+            <div style="display: none;">
+                <span id="admin-overview-proofs">0</span>
+                <span id="admin-overview-corrections">0</span>
+                <span id="admin-overview-avg-pct">0%</span>
+                <div id="dept-trend-chart"></div>
+                <div id="subject-performance-chart"></div>
+                <canvas id="shortage-dist-chart"></canvas>
+                <canvas id="proof-stats-chart"></canvas>
+                <canvas id="admin-dept-attendance-chart"></canvas>
+                <!-- overview shortage tbody kept for JS compatibility -->
+                <table style="display:none"><tbody id="admin-shortage-tbody"></tbody></table>
+            </div>
+        </section>
+
+
+
+        <!-- View Records Section -->
+        <section class="content-section" id="section-view">
+            <div class="filter-controls glass-card">
+                <div class="filter-inputs-row">
+                    <div class="form-group">
+                        <label for="view-subject">Subject</label>
+                        <select id="view-subject" class="form-select"><option value="">All Subjects</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="view-class">Class</label>
+                        <select id="view-class" class="form-select">
+                            <option value="1st Sem CSE(ICB)">1st Sem CSE(ICB)</option>
+                            <option value="2nd Sem CSE(ICB)">2nd Sem CSE(ICB)</option>
+                            <option value="3rd Sem CSE(ICB)">3rd Sem CSE(ICB)</option>
+                            <option value="4th Sem CSE(ICB)">4th Sem CSE(ICB)</option>
+                            <option value="5th Sem CSE(ICB)">5th Sem CSE(ICB)</option>
+                            <option value="6th Sem CSE(ICB)">6th Sem CSE(ICB)</option>
+                            <option value="7th Sem CSE(ICB)">7th Sem CSE(ICB)</option>
+                            <option value="8th Sem CSE(ICB)">8th Sem CSE(ICB)</option>
+                            <option value="All Classes">All Classes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="view-start-date">Start Date</label>
+                        <input type="date" id="view-start-date" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="view-end-date">End Date</label>
+                        <input type="date" id="view-end-date" class="form-input">
+                    </div>
+                    <button class="btn btn-primary filter-submit-btn" id="filter-records-btn" onclick="filterRecords()">Filter</button>
+                </div>
+                <div class="quick-select-row">
+                    <span class="quick-select-label">Quick Select:</span>
+                    <div class="quick-select-buttons">
+                        <button class="quick-select-btn" onclick="setQuickDateRange('today')">Today</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('this_week')">This Week</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('last_week')">Last Week</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('last_2_weeks')">Last 2 Weeks</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('this_month')">This Month</button>
+                        <button class="quick-select-btn" onclick="setQuickDateRange('last_month')">Last Month</button>
+                    </div>
+                </div>
+            </div>
+            <div class="export-module glass-card" style="margin-bottom: 24px; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+                <div>
+                    <h3 style="font-size: 1.1rem; font-weight: 600;">Export Attendance</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Download or print the currently filtered records</p>
+                </div>
+                <div class="export-actions" style="display: flex; gap: 12px;">
+                    <button class="btn btn-outline btn-pill" id="download-excel-btn" onclick="downloadExcel()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download Excel
+                    </button>
+                    <button class="btn btn-outline btn-pill" id="print-attendance-btn" onclick="printAttendance()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        Print Report
+                    </button>
+                </div>
+            </div>
+            <div class="table-container glass-card">
+                <div id="print-header" class="print-only">
+                    <h1>Attend Track Attendance Report</h1>
+                    <p id="print-subtitle">All Subjects</p>
+                    <p>Generated on: <span id="print-generated-date"></span></p>
+                    <div id="print-summary">
+                        <span>Total Records: <span id="print-total">0</span></span>
+                        <span>Present: <span id="print-present">0</span></span>
+                        <span>Absent: <span id="print-absent">0</span></span>
+                        <span>Overall: <span id="print-percentage">0%</span></span>
+                    </div>
+                </div>
+                <table class="data-table" id="view-records-table">
+                    <thead><tr><th>Student</th><th>Subject</th><th>Date</th><th>Status</th><th>Proof</th><th>Proof Status</th><th>Actions</th></tr></thead>
+                    <tbody id="view-records-tbody">
+                        <tr><td colspan="7" class="empty-cell">Select a subject and click Filter</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Teachers List Section -->
+        <section class="content-section" id="section-teachers">
+            <div class="section-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <h3>Teachers</h3>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn btn-outline btn-pill" id="export-teachers-btn" onclick="exportTeachersList()" style="display: flex; align-items: center; gap: 6px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Export Teachers
+                    </button>
+                    <button class="btn btn-primary" onclick="openTeacherModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add Teacher
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container glass-card">
+                <table class="data-table" id="teachers-table">
+                    <thead><tr><th>Name</th><th>Email</th><th>Allocated Subjects & Classes</th><th>Actions</th></tr></thead>
+                    <tbody id="teachers-tbody">
+                        <tr><td colspan="4" class="empty-cell">Loading teachers...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Students List Section -->
+        <section class="content-section" id="section-students">
+            <div class="section-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <h3>Students</h3>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                    <input type="text" id="student-search-input" class="form-input" placeholder="Search USN or Name..." oninput="searchStudents()" style="padding: 6px 12px; width: 220px;">
+                    <button class="btn btn-outline btn-pill" id="export-admin-students-btn" onclick="exportStudentDirectory()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Export
+                    </button>
+                    <label class="btn btn-outline btn-pill" style="cursor: pointer; display: inline-flex; align-items: center; margin-bottom: 0; gap: 6px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Import Excel
+                        <input type="file" id="import-students-file" accept=".xlsx, .xls" onchange="uploadBulkStudents(event)" style="display: none;">
+                    </label>
+                    <button class="btn btn-primary" onclick="openStudentModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add Student
+                    </button>
+                </div>
+            </div>
+
+            <!-- All Students Table -->
+            <div id="all-students-view">
+                <!-- Semester Filter Tabs for Students -->
+                <div class="semester-filter-panel glass-card" style="margin-bottom: 20px; padding: 12px 20px;">
+                    <div class="semester-tabs-container" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-outline btn-sm active" id="btn-student-sem-all" onclick="selectStudentSemesterTab('All Semesters')">All Semesters</button>
+                        <button class="btn btn-outline btn-sm" id="btn-student-sem-1" onclick="selectStudentSemesterTab('1st Sem CSE(ICB)')">1st Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-student-sem-2" onclick="selectStudentSemesterTab('2nd Sem CSE(ICB)')">2nd Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-student-sem-3" onclick="selectStudentSemesterTab('3rd Sem CSE(ICB)')">3rd Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-student-sem-4" onclick="selectStudentSemesterTab('4th Sem CSE(ICB)')">4th Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-student-sem-5" onclick="selectStudentSemesterTab('5th Sem CSE(ICB)')">5th Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-student-sem-6" onclick="selectStudentSemesterTab('6th Sem CSE(ICB)')">6th Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-student-sem-7" onclick="selectStudentSemesterTab('7th Sem CSE(ICB)')">7th Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-student-sem-8" onclick="selectStudentSemesterTab('8th Sem CSE(ICB)')">8th Sem</button>
+                    </div>
+                </div>
+                <div class="table-container glass-card">
+                    <table class="data-table" id="students-table">
+                        <thead><tr><th>USN</th><th>Full Name</th><th>Email</th><th>Mobile No</th><th>Parent's Mobile</th><th>Semester</th><th>Actions</th></tr></thead>
+                        <tbody id="students-tbody">
+                            <tr><td colspan="7" class="empty-cell">Loading students...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Subjects List Section -->
+        <section class="content-section" id="section-subjects" style="display:none;">
+            <div class="section-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                <h3>Subjects</h3>
+                <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                    <!-- Semester filter buttons -->
+                    <div class="semester-tabs-container" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <button class="btn btn-outline btn-sm active" id="btn-subject-sem-all" onclick="selectSubjectSemester('All Semesters')">All Semesters</button>
+                        <button class="btn btn-outline btn-sm" id="btn-subject-sem-1" onclick="selectSubjectSemester('1st Sem CSE(ICB)')">1st Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-subject-sem-2" onclick="selectSubjectSemester('2nd Sem CSE(ICB)')">2nd Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-subject-sem-3" onclick="selectSubjectSemester('3rd Sem CSE(ICB)')">3rd Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-subject-sem-4" onclick="selectSubjectSemester('4th Sem CSE(ICB)')">4th Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-subject-sem-5" onclick="selectSubjectSemester('5th Sem CSE(ICB)')">5th Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-subject-sem-6" onclick="selectSubjectSemester('6th Sem CSE(ICB)')">6th Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-subject-sem-7" onclick="selectSubjectSemester('7th Sem CSE(ICB)')">7th Sem</button>
+                        <button class="btn btn-outline btn-sm" id="btn-subject-sem-8" onclick="selectSubjectSemester('8th Sem CSE(ICB)')">8th Sem</button>
+                    </div>
+                    <label class="btn btn-outline" style="cursor: pointer; display: inline-flex; align-items: center; margin-bottom: 0; gap: 6px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Import Excel
+                        <input type="file" id="import-subjects-file" accept=".xlsx, .xls" onchange="uploadBulkSubjects(event)" style="display: none;">
+                    </label>
+                    <button class="btn btn-primary" onclick="openSubjectModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Add Subject
+                    </button>
+                </div>
+            </div>
+
+            <div class="table-container glass-card">
+                <table class="data-table" id="subjects-table">
+                    <thead><tr><th>Subject Name</th><th>Type</th><th>Semester</th><th>Actions</th></tr></thead>
+                    <tbody id="subjects-tbody">
+                        <tr><td colspan="4" class="empty-cell">Loading subjects...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Correction Request Management Section -->
+        <section class="content-section" id="section-change-requests" style="display:none;">
+            <div class="section-header">
+                <h3>Correction Request Management</h3>
+            </div>
+            <div class="table-container glass-card" style="margin-top: 15px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name (USN)</th>
+                            <th>Subject</th>
+                            <th>Attendance Date</th>
+                            <th>Request Date & Time</th>
+                            <th>Student Reason</th>
+                            <th>Proof Attachment</th>
+                            <th>Original Status</th>
+                            <th>Requested Status</th>
+                            <th>Decision</th>
+                            <th>Reviewer & Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="change-requests-tbody">
+                        <tr><td colspan="10" class="empty-cell">Loading change requests...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Attendance Shortage Section -->
+        <section class="content-section page-section" id="section-shortage" style="display:none;">
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <h3>Attendance Shortage Students</h3>
+                <div style="display: flex; gap: 12px;">
+                    <button class="btn btn-outline btn-pill" id="export-admin-shortage-btn" onclick="downloadAdminShortageExcel()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download Excel
+                    </button>
+                    <button class="btn btn-outline btn-pill" id="print-admin-shortage-btn" onclick="printAdminShortageReport()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        Print Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- Semester toggles for Admin Shortage List -->
+            <div class="semester-tabs-container glass-card" style="margin-top: 15px; padding: 12px 20px; display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-outline btn-sm active" id="btn-admin-shortage-sem-all" onclick="selectAdminShortageSemesterTab('All Semesters')">All Semesters</button>
+                <button class="btn btn-outline btn-sm" id="btn-admin-shortage-sem-1" onclick="selectAdminShortageSemesterTab('1st Sem CSE(ICB)')">1st Sem</button>
+                <button class="btn btn-outline btn-sm" id="btn-admin-shortage-sem-2" onclick="selectAdminShortageSemesterTab('2nd Sem CSE(ICB)')">2nd Sem</button>
+                <button class="btn btn-outline btn-sm" id="btn-admin-shortage-sem-3" onclick="selectAdminShortageSemesterTab('3rd Sem CSE(ICB)')">3rd Sem</button>
+                <button class="btn btn-outline btn-sm" id="btn-admin-shortage-sem-4" onclick="selectAdminShortageSemesterTab('4th Sem CSE(ICB)')">4th Sem</button>
+                <button class="btn btn-outline btn-sm" id="btn-admin-shortage-sem-5" onclick="selectAdminShortageSemesterTab('5th Sem CSE(ICB)')">5th Sem</button>
+                <button class="btn btn-outline btn-sm" id="btn-admin-shortage-sem-6" onclick="selectAdminShortageSemesterTab('6th Sem CSE(ICB)')">6th Sem</button>
+                <button class="btn btn-outline btn-sm" id="btn-admin-shortage-sem-7" onclick="selectAdminShortageSemesterTab('7th Sem CSE(ICB)')">7th Sem</button>
+                <button class="btn btn-outline btn-sm" id="btn-admin-shortage-sem-8" onclick="selectAdminShortageSemesterTab('8th Sem CSE(ICB)')">8th Sem</button>
+            </div>
+
+            <div class="table-container glass-card" style="margin-top: 15px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>USN</th>
+                            <th>Student Name</th>
+                            <th>Semester</th>
+                            <th>Subject</th>
+                            <th>Current %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-shortage-tbody">
+                        <tr><td colspan="6" class="empty-cell">Loading shortage records...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section class="content-section" id="section-reports" style="display:none;">
+            <div class="section-header">
+                <h3>Academic Reports</h3>
+            </div>
+            <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 20px; gap: 20px;">
+                <!-- Monthly Excel Card -->
+                <div class="glass-card card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <span style="font-size: 24px;">📅</span>
+                        <h4 style="margin: 0; font-size: 1.15rem; color: var(--text-color);">Monthly Attendance Report</h4>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                        Export a detailed Excel spreadsheet of attendance summaries for all students and subjects for a specific month.
+                    </p>
+                    <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-direction: column;">
+                        <div style="display: flex; gap: 12px;">
+                            <div style="flex: 1;">
+                                <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Year</label>
+                                <select id="report-year" class="form-input" style="width: 100%; height: 38px;">
+                                    <option value="2026">2026</option>
+                                    <option value="2025">2025</option>
+                                </select>
+                            </div>
+                            <div style="flex: 1;">
+                                <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Month</label>
+                                <select id="report-month" class="form-input" style="width: 100%; height: 38px;">
+                                    <option value="1">January</option>
+                                    <option value="2">February</option>
+                                    <option value="3">March</option>
+                                    <option value="4">April</option>
+                                    <option value="5">May</option>
+                                    <option value="6" selected>June</option>
+                                    <option value="7">July</option>
+                                    <option value="8">August</option>
+                                    <option value="9">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+                            <input type="checkbox" id="report-email-check" style="width: 16px; height: 16px; accent-color: var(--color-primary);">
+                            <label for="report-email-check" style="font-size: 0.85rem; color: var(--text-color); cursor: pointer;">
+                                Also send copy to admin email
+                            </label>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-primary" onclick="downloadMonthlyReport()" style="flex: 1; padding: 10px 16px;">Download Excel</button>
+                    </div>
+                </div>
+
+                <!-- Semester Excel Card -->
+                <div class="glass-card card" style="padding: 24px;">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        <span style="font-size: 24px;">🎓</span>
+                        <h4 style="margin: 0; font-size: 1.15rem; color: var(--text-color);">Semester Attendance Report</h4>
+                    </div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                        Export the complete semester attendance data as an Excel file. Filter by a specific semester or export all.
+                    </p>
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 6px;">Semester</label>
+                        <select id="report-semester" class="form-input" style="width: 100%; height: 38px;">
+                            <option value="">All Semesters</option>
+                            <option value="1st Sem CSE(ICB)">1st Sem CSE(ICB)</option>
+                            <option value="2nd Sem CSE(ICB)">2nd Sem CSE(ICB)</option>
+                            <option value="3rd Sem CSE(ICB)">3rd Sem CSE(ICB)</option>
+                            <option value="4th Sem CSE(ICB)">4th Sem CSE(ICB)</option>
+                            <option value="5th Sem CSE(ICB)">5th Sem CSE(ICB)</option>
+                            <option value="6th Sem CSE(ICB)">6th Sem CSE(ICB)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="downloadSemesterReport()" style="width: 100%; padding: 10px 16px; margin-top: 18px;">Download Excel</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section class="content-section" id="section-settings" style="display:none;">
+            <div class="section-header">
+                <h3>System Settings</h3>
+            </div>
+            <div class="glass-card card" style="max-width: 600px; padding: 28px; margin-top: 20px; background: var(--bg-card);">
+                <form id="system-settings-form" onsubmit="event.preventDefault(); saveAdminSettings();">
+                    <h4 style="margin-top: 0; margin-bottom: 20px; color: var(--text-color); font-size: 1.1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Attendance Thresholds</h4>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+                            <label style="font-size: 0.9rem; font-weight: 600; color: var(--text-color);">Shortage Threshold (%)</label>
+                            <span id="shortage-threshold-val" style="font-weight: 700; color: #EF4444; font-size: 1.05rem;">75%</span>
+                        </div>
+                        <input type="range" id="settings-shortage-threshold" min="50" max="90" value="75" step="1" 
+                               oninput="document.getElementById('shortage-threshold-val').innerText = this.value + '%'"
+                               style="width: 100%; accent-color: #EF4444; cursor: pointer; height: 6px;  background: var(--border-color); appearance: none;">
+                        <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 6px;">Students with attendance below this percentage are marked as having a shortage and cannot take exams.</span>
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+                            <label style="font-size: 0.9rem; font-weight: 600; color: var(--text-color);">Warning Threshold (%)</label>
+                            <span id="warning-threshold-val" style="font-weight: 700; color: #F59E0B; font-size: 1.05rem;">80%</span>
+                        </div>
+                        <input type="range" id="settings-warning-threshold" min="60" max="95" value="80" step="1" 
+                               oninput="document.getElementById('warning-threshold-val').innerText = this.value + '%'"
+                               style="width: 100%; accent-color: #F59E0B; cursor: pointer; height: 6px;  background: var(--border-color); appearance: none;">
+                        <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 6px;">Alerts are generated when a student's attendance falls below this level.</span>
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+                            <label style="font-size: 0.9rem; font-weight: 600; color: var(--text-color);">Maximum Conducted Classes Limit</label>
+                            <span id="classes-limit-val" style="font-weight: 700; color: #3B82F6; font-size: 1.05rem;">30</span>
+                        </div>
+                        <input type="range" id="settings-classes-limit" min="1" max="100" value="30" step="1" 
+                               oninput="document.getElementById('classes-limit-val').innerText = this.value"
+                               style="width: 100%; accent-color: #3B82F6; cursor: pointer; height: 6px;  background: var(--border-color); appearance: none;">
+                        <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 6px;">Alerts are generated when a teacher's conducted classes for an allocated subject exceed this value.</span>
+                    </div>
+
+                    <h4 style="margin-top: 24px; margin-bottom: 20px; color: var(--text-color); font-size: 1.1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Email & Notifications</h4>
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="font-size: 0.9rem; font-weight: 600; color: var(--text-color); display: block; margin-bottom: 8px;">Monthly Report Recipient Email</label>
+                        <input type="email" id="settings-monthly-email" class="form-input" placeholder="admin@college.edu" style="width: 100%; box-sizing: border-box;">
+                        <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 6px;">The email address where monthly digests will be sent automatically.</span>
+                    </div>
+
+                    <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="settings-mail-enabled" checked style="width: 18px; height: 18px; accent-color: var(--color-primary); cursor: pointer;">
+                        <div>
+                            <label for="settings-mail-enabled" style="font-size: 0.9rem; font-weight: 600; color: var(--text-color); cursor: pointer;">Enable System Email Alerts</label>
+                            <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-top: 2px;">If disabled, the system will bypass sending all outgoing emails.</span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px;">
+                        <button type="submit" class="btn btn-primary" style="padding: 10px 24px;">Save Settings</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Teacher Attendance Section -->
+        <section class="content-section" id="section-teacher-attendance" style="display:none;">
+            <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px;">
+                <div>
+                    <h3 style="margin: 0; font-size: 1.4rem; font-weight: 700; color: #111827;">Teacher Attendance Log</h3>
+                    <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: #6B7280;">Monitor subject conduction and track missed classes.</p>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <input type="date" id="teacher-attendance-date-filter" class="form-input" style="padding: 8px 12px; border: 1px solid #D1D5DB; border-radius: 8px;" onchange="loadTeacherAttendance()">
+                </div>
+            </div>
+
+            <!-- Stats Bar for Conduction -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 24px;">
+                <div class="stat-card glass-card" style="padding: 16px 20px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 16px;">
+                    <div style="background: rgba(34, 197, 94, 0.08); color: #22C55E; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: #6B7280; font-weight: 600;">Total Conducted</div>
+                        <div id="teacher-attendance-stat-conducted" style="font-size: 1.4rem; font-weight: 800; color: #111827; margin-top: 2px;">0</div>
+                    </div>
+                </div>
+                <div class="stat-card glass-card" style="padding: 16px 20px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 16px;">
+                    <div style="background: rgba(239, 68, 68, 0.08); color: #EF4444; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: #6B7280; font-weight: 600;">Total Missed</div>
+                        <div id="teacher-attendance-stat-missed" style="font-size: 1.4rem; font-weight: 800; color: #EF4444; margin-top: 2px;">0</div>
+                    </div>
+                </div>
+                <div class="stat-card glass-card" style="padding: 16px 20px; background: #FFFFFF; border: 1px solid #E5E7EB; display: flex; align-items: center; gap: 16px;">
+                    <div style="background: rgba(245, 158, 11, 0.08); color: #F59E0B; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; color: #6B7280; font-weight: 600;">Upcoming / Pending</div>
+                        <div id="teacher-attendance-stat-pending" style="font-size: 1.4rem; font-weight: 800; color: #F59E0B; margin-top: 2px;">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="glass-card table-card" style="padding: 24px; background: #FFFFFF; border: 1px solid #D1D5DB; margin-bottom: 24px;">
+                <div class="table-container" style="border: none; margin: 0; padding: 0;">
+                    <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 1.5px solid #F1F5F9;">
+                                <th style="padding: 12px 16px; font-weight: 600; color: #6B7280; font-size: 0.85rem; text-align: left; background: none;">Teacher Name</th>
+                                <th style="padding: 12px 16px; font-weight: 600; color: #6B7280; font-size: 0.85rem; text-align: left; background: none;">Subject</th>
+                                <th style="padding: 12px 16px; font-weight: 600; color: #6B7280; font-size: 0.85rem; text-align: left; background: none;">Class/Semester</th>
+                                <th style="padding: 12px 16px; font-weight: 600; color: #6B7280; font-size: 0.85rem; text-align: left; background: none;">Date & Time Slot</th>
+                                <th style="padding: 12px 16px; font-weight: 600; color: #6B7280; font-size: 0.85rem; text-align: left; background: none;">Room</th>
+                                <th style="padding: 12px 16px; font-weight: 600; color: #6B7280; font-size: 0.85rem; text-align: center; background: none;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-attendance-tbody">
+                            <tr><td colspan="6" class="empty-cell">Loading schedule log...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Teacher Schedule Modal -->
+    <div id="add-schedule-modal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="modal-content glass-card" style="max-width: 550px; width: 90%; padding: 28px; background: var(--bg-card); position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--text-color);">Add Timetable Schedule Slot</h3>
+                <button onclick="closeAddScheduleModal()" style="background: none; border: none; font-size: 1.4rem; color: #6B7280; cursor: pointer; font-weight: bold; padding: 0;">✕</button>
+            </div>
+            
+            <form id="add-schedule-form" onsubmit="submitTeacherSchedule(event)">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">Select Teacher</label>
+                    <select id="schedule-teacher-select" class="form-select" style="width: 100%; box-sizing: border-box;" required>
+                        <option value="">-- Choose Teacher --</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">Select Subject</label>
+                    <select id="schedule-subject-select" class="form-select" style="width: 100%; box-sizing: border-box;" required>
+                        <option value="">-- Choose Subject --</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">Class / Semester (e.g. 4th Sem CSE(ICB))</label>
+                    <select id="schedule-class-select" class="form-select" style="width: 100%; box-sizing: border-box;" required>
+                        <option value="1st Sem CSE(ICB)">1st Sem CSE(ICB)</option>
+                        <option value="2nd Sem CSE(ICB)">2nd Sem CSE(ICB)</option>
+                        <option value="3rd Sem CSE(ICB)">3rd Sem CSE(ICB)</option>
+                        <option value="4th Sem CSE(ICB)">4th Sem CSE(ICB)</option>
+                        <option value="5th Sem CSE(ICB)">5th Sem CSE(ICB)</option>
+                        <option value="6th Sem CSE(ICB)">6th Sem CSE(ICB)</option>
+                        <option value="7th Sem CSE(ICB)">7th Sem CSE(ICB)</option>
+                        <option value="8th Sem CSE(ICB)">8th Sem CSE(ICB)</option>
+                    </select>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                    <div class="form-group">
+                        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">Day of Week</label>
+                        <select id="schedule-day-select" class="form-select" style="width: 100%;" required>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                            <option value="Sunday">Sunday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">Room / Lab (e.g. Room A-201)</label>
+                        <input type="text" id="schedule-room" class="form-input" placeholder="Room A-201" style="width: 100%; box-sizing: border-box;" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                    <div class="form-group">
+                        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">Start Time (e.g. 08:45 AM)</label>
+                        <input type="text" id="schedule-start-time" class="form-input" placeholder="08:45 AM" style="width: 100%; box-sizing: border-box;" required>
+                    </div>
+                    <div class="form-group">
+                        <label style="font-weight: 600; font-size: 0.85rem; display: block; margin-bottom: 6px;">End Time (e.g. 09:45 AM)</label>
+                        <input type="text" id="schedule-end-time" class="form-input" placeholder="09:45 AM" style="width: 100%; box-sizing: border-box;" required>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                    <button type="button" class="btn btn-outline" onclick="closeAddScheduleModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="padding: 10px 20px;">Add Slot</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rejection Modal -->
+    <div id="rejection-modal" class="modal-overlay print-only-hide" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="modal-content glass-card" style="max-width: 500px; width: 90%; padding: 24px; background: var(--bg-card);">
+            <h3 style="margin-top: 0; margin-bottom: 8px;">Reason for Rejection</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+                Please provide a reason for rejecting this proof. This will be visible to the student.
+            </p>
+            
+            <textarea id="rejection-reason" class="form-input" rows="4" placeholder="Enter reason here..." style="width: 100%; margin-bottom: 12px; resize: vertical; box-sizing: border-box;"></textarea>
+            
+            <div style="margin-bottom: 20px;">
+                <span style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 8px;">Quick Select:</span>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="setRejectionReason('Image is unclear')">Image is unclear</button>
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="setRejectionReason('Wrong proof uploaded')">Wrong proof</button>
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="setRejectionReason('Attendance already marked')">Already marked</button>
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="setRejectionReason('Invalid document')">Invalid document</button>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                <button class="btn btn-outline" onclick="closeRejectionModal()">Cancel</button>
+                <button class="btn btn-danger" onclick="submitRejection()">Reject Proof</button>
+            </div>
+        </div>
+    </div>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.1/dist/apexcharts.min.js"></script>
+    <script defer src="../script.js?v=1.6"></script>
+
+    <!-- Proof Viewing Modal -->
+    <div id="proof-modal" class="modal-overlay print-only-hide" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div class="modal-content glass-card proof-modal-layout" style="max-width: 1000px; width: 95%; height: 90%; padding: 0; display: flex; background: var(--bg-card); overflow: hidden;  ">
+            
+            <!-- Left Side: Proof Preview -->
+            <div class="proof-modal-left" style="flex: 2; background: var(--bg-body); position: relative; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border-color);">
+                <div id="proof-modal-body" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;"></div>
+            </div>
+            
+            <!-- Right Side: Details & Actions -->
+            <div class="proof-modal-right" style="flex: 1; min-width: 320px; padding: 24px; display: flex; flex-direction: column; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h3 style="margin: 0; font-size: 1.25rem;">Proof Details</h3>
+                    <button class="btn btn-outline" style="padding: 4px 8px; border: none; font-size: 1.2rem;" onclick="closeProofModal()">&times;</button>
+                </div>
+                
+                <div class="proof-details" style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
+                    <div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Student</span>
+                        <div id="proof-modal-student" style="font-weight: 600; font-size: 1.1rem; margin-top: 4px; color: var(--text-color);">--</div>
+                        <div id="proof-modal-usn" style="font-size: 0.9rem; color: var(--text-muted);">--</div>
+                    </div>
+                    <div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Attendance Date</span>
+                        <div id="proof-modal-date" style="font-weight: 500; margin-top: 4px; color: var(--text-color);">--</div>
+                    </div>
+                    <div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Upload Date</span>
+                        <div id="proof-modal-uploaded" style="font-weight: 500; margin-top: 4px; color: var(--text-color);">--</div>
+                    </div>
+                    <div>
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Approval Status</span>
+                        <div style="margin-top: 8px;" id="proof-modal-status-container">--</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; gap: 10px;">
+                        <a id="proof-modal-download" href="#" class="btn btn-outline" style="flex: 1; text-align: center; display: flex; justify-content: center; align-items: center; gap: 6px;" download>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download
+                        </a>
+                        <a id="proof-modal-fullscreen" href="#" target="_blank" class="btn btn-outline" style="flex: 1; text-align: center; display: flex; justify-content: center; align-items: center; gap: 6px;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                            Full Screen
+                        </a>
+                    </div>
+                    
+                    <div id="proof-modal-teacher-actions" style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button id="proof-modal-approve-btn" class="btn btn-success" style="flex: 1;">Approve</button>
+                        <button id="proof-modal-reject-btn" class="btn btn-danger" style="flex: 1;">Reject</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Student Management Modal -->
+    <div id="student-modal" class="modal-overlay print-only-hide" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="modal-content glass-card" style="max-width: 500px; width: 90%; max-height: 85vh; padding: 24px; background: var(--bg-card); display: flex; flex-direction: column; overflow: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 id="student-modal-title" style="margin: 0;">Add Student</h3>
+                <button class="btn btn-outline" style="padding: 4px 8px; border: none; font-size: 1.2rem;" onclick="closeStudentModal()">&times;</button>
+            </div>
+            
+            <div style="flex: 1; overflow-y: auto; padding-right: 4px; margin-bottom: 20px;">
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="student-usn-input">USN (Primary Key)</label>
+                    <input type="text" id="student-usn-input" class="form-input" placeholder="e.g. 1AB22CS001" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="student-name-input">Full Name</label>
+                    <input type="text" id="student-name-input" class="form-input" placeholder="e.g. John Doe" style="width: 100%; box-sizing: border-box;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="student-email-input">Email Address</label>
+                    <input type="email" id="student-email-input" class="form-input" placeholder="e.g. johndoe@college.edu" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="student-mobile-input">Mobile No.</label>
+                    <input type="text" id="student-mobile-input" class="form-input" placeholder="e.g. 9876543210" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="student-parent-mobile-input">Parent's Mobile No.</label>
+                    <input type="text" id="student-parent-mobile-input" class="form-input" placeholder="e.g. 9876543211" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="student-semester-input">Semester</label>
+                    <select id="student-semester-input" class="form-select" style="width: 100%; box-sizing: border-box;">
+                        <option value="">Select Semester</option>
+                        <option value="1st Sem CSE(ICB)">1st Sem CSE(ICB)</option>
+                        <option value="2nd Sem CSE(ICB)">2nd Sem CSE(ICB)</option>
+                        <option value="3rd Sem CSE(ICB)">3rd Sem CSE(ICB)</option>
+                        <option value="4th Sem CSE(ICB)">4th Sem CSE(ICB)</option>
+                        <option value="5th Sem CSE(ICB)">5th Sem CSE(ICB)</option>
+                        <option value="6th Sem CSE(ICB)">6th Sem CSE(ICB)</option>
+                        <option value="7th Sem CSE(ICB)">7th Sem CSE(ICB)</option>
+                        <option value="8th Sem CSE(ICB)">8th Sem CSE(ICB)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                <button class="btn btn-outline" onclick="closeStudentModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveStudent()">Save Student</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Management Modal -->
+    <div id="teacher-modal" class="modal-overlay print-only-hide" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="modal-content glass-card" style="max-width: 600px; width: 90%; max-height: 85vh; padding: 24px; background: var(--bg-card); display: flex; flex-direction: column; overflow: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 id="teacher-modal-title" style="margin: 0;">Add Teacher</h3>
+                <button class="btn btn-outline" style="padding: 4px 8px; border: none; font-size: 1.2rem;" onclick="closeTeacherModal()">&times;</button>
+            </div>
+            
+            <div style="flex: 1; overflow-y: auto; padding-right: 4px; margin-bottom: 20px;">
+                <input type="hidden" id="teacher-edit-id">
+                
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="teacher-name-input">Full Name</label>
+                    <input type="text" id="teacher-name-input" class="form-input" placeholder="e.g. Dr. Jane Smith" style="width: 100%; box-sizing: border-box;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label for="teacher-email-input">Email Address</label>
+                    <input type="email" id="teacher-email-input" class="form-input" placeholder="e.g. janesmith@college.edu" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <div style="border-top: 1px solid var(--border-color); padding-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h4 style="margin: 0; font-size: 1rem; font-weight: 600;">Subject & Lab Allocations</h4>
+                        <button class="btn btn-outline btn-sm" onclick="addTeacherAllocationRow()" style="padding: 4px 10px; font-size: 0.8rem;">+ Add Allocation</button>
+                    </div>
+                    
+                    <div id="teacher-allocations-list" style="display: flex; flex-direction: column; gap: 10px;">
+                        <!-- Allocation rows will be dynamically appended here -->
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                <button class="btn btn-outline" onclick="closeTeacherModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveTeacher()">Save Teacher</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subject Management Modal -->
+    <div id="subject-modal" class="modal-overlay print-only-hide" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+        <div class="modal-content glass-card" style="max-width: 500px; width: 90%; max-height: 85vh; padding: 24px; background: var(--bg-card); display: flex; flex-direction: column; overflow: hidden;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 id="subject-modal-title" style="margin: 0;">Add Subject</h3>
+                <button class="btn btn-outline" style="padding: 4px 8px; border: none; font-size: 1.2rem;" onclick="closeSubjectModal()">&times;</button>
+            </div>
+            
+            <div style="flex: 1; overflow-y: auto; padding-right: 4px; margin-bottom: 20px;">
+                <input type="hidden" id="subject-edit-id">
+                
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="subject-name-input">Subject Name</label>
+                    <input type="text" id="subject-name-input" class="form-input" placeholder="e.g. Database Management Systems" style="width: 100%; box-sizing: border-box;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="subject-type-input">Subject Type</label>
+                    <select id="subject-type-input" class="form-select" style="width: 100%; box-sizing: border-box;">
+                        <option value="Theory">Theory</option>
+                        <option value="Lab">Lab</option>
+                        <option value="Lab + Theory">Lab + Theory</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label for="subject-semester-input">Semester</label>
+                    <select id="subject-semester-input" class="form-select" style="width: 100%; box-sizing: border-box;">
+                        <option value="">Select Semester</option>
+                        <option value="1st Sem CSE(ICB)">1st Sem CSE(ICB)</option>
+                        <option value="2nd Sem CSE(ICB)">2nd Sem CSE(ICB)</option>
+                        <option value="3rd Sem CSE(ICB)">3rd Sem CSE(ICB)</option>
+                        <option value="4th Sem CSE(ICB)">4th Sem CSE(ICB)</option>
+                        <option value="5th Sem CSE(ICB)">5th Sem CSE(ICB)</option>
+                        <option value="6th Sem CSE(ICB)">6th Sem CSE(ICB)</option>
+                        <option value="7th Sem CSE(ICB)">7th Sem CSE(ICB)</option>
+                        <option value="8th Sem CSE(ICB)">8th Sem CSE(ICB)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+                <button class="btn btn-outline" onclick="closeSubjectModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveSubject()">Save Subject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Credentials Confirmation Modal -->
+    <div id="credentials-modal" class="modal-overlay print-only-hide" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 3000; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+        <div class="modal-content glass-card" style="max-width: 450px; width: 90%; padding: 28px; background: var(--bg-card); text-align: center;">
+            <div style="background: var(--color-badge-active-bg); color: var(--color-badge-active-text); width: 56px; height: 56px;  display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            </div>
+            
+            <h3 style="margin-top: 0; margin-bottom: 8px;">Credentials Generated!</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+                Please save these login credentials. The password is generated securely and shown only once.
+            </p>
+            
+            <div class="glass-card" style="background: var(--bg-body); padding: 16px; text-align: left; margin-bottom: 24px; border: 1px solid var(--border-color);">
+                <div style="margin-bottom: 12px;">
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Username / Login ID</span>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
+                        <span id="cred-username" style="font-family: monospace; font-size: 1.05rem; font-weight: 600; color: var(--text-color);">admin@school.com</span>
+                        <button class="btn btn-outline btn-sm" onclick="copyCreds('cred-username')" style="padding: 2px 6px; font-size: 0.75rem;">Copy</button>
+                    </div>
+                </div>
+                <div>
+                    <span style="font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Generated Password</span>
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
+                        <span id="cred-password" style="font-family: monospace; font-size: 1.05rem; font-weight: 600; color: var(--color-primary); letter-spacing: 0.5px;">password123</span>
+                        <button class="btn btn-outline btn-sm" onclick="copyCreds('cred-password')" style="padding: 2px 6px; font-size: 0.75rem;">Copy</button>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" onclick="closeCredentialsModal()">Done & Close</button>
+        </div>
+    </div>
+
+    <!-- Dedicated Print Container (rendered only when window.print() is called) -->
+    <div id="print-container" class="print-only" style="display: none;">
+        <div style="text-align: center; margin-bottom: 24px; border-bottom: 2px solid #333; padding-bottom: 12px;">
+            <h1 id="print-heading" style="font-size: 20pt; margin: 0 0 6px 0; font-weight: 700; color: #000000; font-family: 'Segoe UI', system-ui, sans-serif;">Attendance Report</h1>
+            <p id="print-sub-details" style="font-size: 11pt; color: #000000; margin: 4px 0 0 0; font-weight: 500;">
+                Subject: Mathematics | Class: 4th Sem CSE(ICB)
+            </p>
+            <p id="print-generated-info" style="font-size: 9pt; color: #000000; margin: 4px 0 0 0;">
+                Generated: 19/05/2026 08:30 PM
+            </p>
+        </div>
+        
+        <!-- Stats Cards in print -->
+        <div id="print-stats-cards" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 24px;">
+            <div style="border: 1px solid #ccc; padding: 12px;  text-align: center; background: #fafafa;">
+                <div style="font-size: 9pt; color: #000000; text-transform: uppercase; font-weight: 600;">Total Students</div>
+                <div id="print-stat-total" style="font-size: 16pt; font-weight: 700; color: #000; margin-top: 4px;">0</div>
+            </div>
+            <div style="border: 1px solid #ccc; padding: 12px;  text-align: center; background: #fafafa;">
+                <div style="font-size: 9pt; color: #000000; text-transform: uppercase; font-weight: 600;">Total Classes Conducted</div>
+                <div id="print-stat-attended" style="font-size: 16pt; font-weight: 700; color: #000; margin-top: 4px;">0</div>
+            </div>
+            <div style="border: 1px solid #ccc; padding: 12px;  text-align: center; background: #fafafa;">
+                <div style="font-size: 9pt; color: #000000; text-transform: uppercase; font-weight: 600;">Average Attendance</div>
+                <div id="print-stat-percentage" style="font-size: 16pt; font-weight: 700; color: #000; margin-top: 4px;">0%</div>
+            </div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+            <thead>
+                <tr style="background-color: #f0f0f0; border-bottom: 2px solid #333;">
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">USN</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">Student Name</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">From Date</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">To Date</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">Total Classes</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">Attended Classes</th>
+                    <th style="border: 1px solid #ddd; padding: 8px; text-align: center; font-size: 10pt; font-family: 'Segoe UI', sans-serif;">Attendance Percentage</th>
+                </tr>
+            </thead>
+            <tbody id="print-table-tbody">
+                <!-- populated dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
