@@ -142,12 +142,17 @@
 
 
             <!-- SECURITY FOOTER -->
-            <div class="sec-footer" aria-label="Security notice">
+            <div class="sec-footer" aria-label="Security notice" style="margin-bottom: 8px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <rect x="3" y="11" width="18" height="11" rx="2"/>
                     <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                 </svg>
                 <span>Your data is safe with us</span>
+            </div>
+
+            <!-- NETLIFY BACKEND ENDPOINT CONFIGURATION -->
+            <div style="text-align: center; margin-top: 12px; margin-bottom: 8px; font-size: 0.78rem;">
+                <a href="#" onclick="if(window.configureBackendUrl) { window.configureBackendUrl(); } else { alert('Config function not loaded yet'); } return false;" style="color: #6B7280; text-decoration: underline; opacity: 0.85; transition: opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.85">⚙️ Configure API Endpoint</a>
             </div>
 
             <!-- Hidden demo credentials -->

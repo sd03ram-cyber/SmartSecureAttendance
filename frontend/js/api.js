@@ -1,8 +1,10 @@
 // api.js
 // API communication module
-const API_BASE = (window.location.port && window.location.port !== '5000') 
-    ? 'http://localhost:5000/api' 
-    : window.location.origin + '/api';
+const API_BASE = localStorage.getItem('BACKEND_URL') || (
+    (window.location.port && window.location.port !== '5000') 
+        ? 'http://localhost:5000/api' 
+        : window.location.origin + '/api'
+);
 
 async function apiRequest(endpoint, method = 'GET', body = null) {
     const options = {

@@ -4,9 +4,33 @@
  */
 
 // ── Configuration ───────────────────────────────────────────────
-const API_BASE = (window.location.port && window.location.port !== '5000') 
-    ? 'http://localhost:5000/api' 
-    : window.location.origin + '/api';
+const API_BASE = localStorage.getItem('BACKEND_URL') || (
+    (window.location.port && window.location.port !== '5000') 
+        ? 'http://localhost:5000/api' 
+        : window.location.origin + '/api'
+);
+
+window.configureBackendUrl = function() {
+    const current = localStorage.getItem('BACKEND_URL') || API_BASE;
+    const val = prompt(
+        "Configure Backend API URL:\n\n" +
+        "Enter the full URL to the backend API (including /api)\n" +
+        "Example: https://attendance-system.onrender.com/api\n\n" +
+        "Leave empty and click OK to reset to default relative path.",
+        current
+    );
+    if (val !== null) {
+        const trimmed = val.trim();
+        if (trimmed === "") {
+            localStorage.removeItem('BACKEND_URL');
+            alert("Reset to default relative API path.");
+        } else {
+            localStorage.setItem('BACKEND_URL', trimmed);
+            alert("Backend URL configured to: " + trimmed);
+        }
+        window.location.reload();
+    }
+};
 
 let _lastAdminNotifJson = null;
 

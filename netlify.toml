@@ -1,0 +1,6 @@
+[build]
+  # The directory containing the static frontend files
+  publish = "frontend"
+
+  # No build command is needed for this pure static frontend
+  command = ""
