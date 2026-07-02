@@ -41,10 +41,11 @@ async function apiRequest(endpoint, method = 'GET', body = null) {
             `Non-JSON response [HTTP ${response.status}] from ${method} ${endpoint}:`,
             rawText.substring(0, 400)
         );
-        throw new Error(
-            `Server returned a non-JSON response [HTTP ${response.status}]. ` +
-            `Check the Flask console for Python errors.`
-        );
+        let customMsg = `Server returned a non-JSON response [HTTP ${response.status}]. Check the Flask console for Python errors.`;
+        if (response.status === 404 && !window.location.origin.includes('localhost') && !window.location.origin.includes('127.0.0.1')) {
+            customMsg = `API Endpoint not found (HTTP 404). Since you are hosted on Netlify, please click "Configure API Endpoint" at the bottom of the page to connect your backend API URL.`;
+        }
+        throw new Error(customMsg);
     }
 
     // Step 3: handle HTTP errors that came back as valid JSON
